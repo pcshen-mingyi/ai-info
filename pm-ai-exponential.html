@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI指數時代的產品管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --surface: #16161f;
+    --border: #2a2a38;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --accent-glow: rgba(249,115,22,0.15);
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --highlight: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.35;
+  }
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 64px 60px; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(249,115,22,0.11) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase;
+    margin-bottom: 28px; opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(40px, 6vw, 78px); font-weight: 900;
+    line-height: 1.15; letter-spacing: -0.02em; max-width: 780px;
+    opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-sub {
+    font-size: 17px; color: var(--muted); max-width: 560px;
+    margin-top: 24px; line-height: 1.85;
+    opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .hero-meta {
+    display: flex; gap: 36px; margin-top: 48px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.65s forwards;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+  .meta-value { font-size: 14px; font-weight: 500; }
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 64px;
+    display: flex; align-items: center; gap: 12px;
+    color: var(--muted); font-size: 12px; letter-spacing: 0.1em;
+    opacity: 0; animation: fadeUp 0.7s 1s forwards;
+  }
+  .scroll-line { width: 40px; height: 1px; background: var(--muted); animation: pulseW 2s ease-in-out infinite; }
+
+  /* stats */
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    opacity: 0; animation: fadeUp 0.7s 0.8s forwards;
+  }
+  .stat-block {
+    padding: 48px 60px; border-right: 1px solid var(--border);
+    position: relative; overflow: hidden; transition: background 0.3s;
+  }
+  .stat-block:last-child { border-right: none; }
+  .stat-block::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .stat-block:hover { background: #1c1c28; }
+  .stat-block:hover::after { transform: scaleX(1); }
+  .stat-num {
+    font-family: 'Space Mono', monospace; font-size: clamp(38px, 5vw, 62px);
+    font-weight: 700; color: var(--accent); line-height: 1; display: block;
+  }
+  .stat-unit { font-size: 18px; }
+  .stat-desc { font-size: 14px; color: var(--muted); margin-top: 10px; line-height: 1.65; }
+
+  /* content */
+  .content { max-width: 1200px; margin: 0 auto; padding: 0 64px; }
+  .section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  .eyebrow { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; }
+  .sec-title { font-family: 'Noto Serif TC', serif; font-size: clamp(22px, 3vw, 34px); font-weight: 700; margin-bottom: 28px; line-height: 1.3; }
+  .body-text { font-size: 15px; color: var(--muted); line-height: 1.9; max-width: 720px; }
+
+  /* workflow grid */
+  .wf-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 40px; }
+  .wf-card {
+    background: var(--surface); padding: 40px 32px;
+    position: relative; overflow: hidden; transition: background 0.3s;
+  }
+  .wf-card:hover { background: #1c1c28; }
+  .wf-card::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+    background: var(--accent); transform: scaleY(0); transform-origin: top; transition: transform 0.3s;
+  }
+  .wf-card:hover::after { transform: scaleY(1); }
+  .wf-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+  .wf-name { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--highlight); margin-bottom: 10px; letter-spacing: 0.05em; }
+  .wf-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+  /* shifts */
+  .shifts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+  .shift {
+    background: var(--surface); border: 1px solid var(--border); padding: 36px;
+    position: relative; overflow: hidden; transition: border-color 0.3s, transform 0.3s;
+  }
+  .shift:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .shift-n {
+    font-family: 'Space Mono', monospace; font-size: 52px; font-weight: 700;
+    color: #1e1e2c; position: absolute; top: 12px; right: 20px; line-height: 1;
+    transition: color 0.3s;
+  }
+  .shift:hover .shift-n { color: rgba(249,115,22,0.12); }
+  .shift-tag {
+    display: inline-block; background: var(--accent-glow);
+    border: 1px solid rgba(249,115,22,0.3); color: var(--accent);
+    font-size: 10px; font-family: 'Space Mono', monospace; letter-spacing: 0.12em;
+    padding: 3px 10px; margin-bottom: 12px; text-transform: uppercase;
+  }
+  .shift-title { font-family: 'Noto Serif TC', serif; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+  .shift-body { font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+  /* quotes */
+  .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; }
+  .quote {
+    background: linear-gradient(135deg, var(--surface), #1a1a26);
+    border-left: 3px solid var(--accent); padding: 32px 28px; position: relative;
+  }
+  .quote-text { font-family: 'Noto Serif TC', serif; font-size: 14px; line-height: 1.9; font-style: italic; margin-bottom: 18px; }
+  .quote-attr { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 0.06em; }
+  .quote-mark { position: absolute; top: 12px; right: 18px; font-size: 52px; color: rgba(249,115,22,0.07); font-family: Georgia, serif; line-height: 1; }
+
+  /* timeline */
+  .timeline-section {
+    background: var(--surface); padding: 80px 64px; position: relative; overflow: hidden;
+  }
+  .timeline-section::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .tl-title { font-family: 'Noto Serif TC', serif; font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 56px; }
+  .tl-wrap { display: flex; align-items: center; justify-content: center; max-width: 900px; margin: 0 auto; }
+  .tl-node { text-align: center; flex: 1; }
+  .tl-date { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 12px; }
+  .tl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); margin: 0 auto 12px; }
+  .tl-dot.big { width: 18px; height: 18px; box-shadow: 0 0 24px var(--accent); }
+  .tl-model { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .tl-cap { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .tl-cap strong { color: var(--accent); }
+  .tl-line { flex: 0 0 80px; height: 1px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .tl-arrow { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--accent2); flex-shrink: 0; }
+  .tl-source { text-align: center; margin-top: 40px; font-size: 11px; color: #555566; font-family: 'Space Mono', monospace; letter-spacing: 0.07em; }
+
+  /* principle */
+  .principle {
+    margin-top: 56px; border: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--bg2), var(--surface));
+    padding: 52px 48px; text-align: center; position: relative;
+  }
+  .principle::before {
+    content: '核心原則'; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    background: var(--bg); padding: 0 16px;
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase;
+  }
+  .principle p {
+    font-family: 'Noto Serif TC', serif; font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 700; line-height: 1.65; max-width: 680px; margin: 0 auto;
+  }
+  .principle p strong { color: var(--accent); }
+
+  /* footer */
+  .page-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 48px 64px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 16px;
+  }
+  .f-source { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.07em; line-height: 1.8; }
+  .f-source a { color: var(--accent); text-decoration: none; }
+  .f-auth { font-size: 13px; color: var(--muted); text-align: right; }
+  .f-auth strong { color: var(--text); }
+
+  /* animations */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+  @keyframes pulseW { 0%,100%{width:40px;} 50%{width:60px;} }
+  .reveal { opacity:0; transform:translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+
+  @media(max-width:900px){
+    .hero,.content,.timeline-section,.page-footer{padding-left:24px;padding-right:24px;}
+    .stats-strip,.wf-grid,.shifts,.quotes{grid-template-columns:1fr;}
+    .stat-block{border-right:none;border-bottom:1px solid var(--border);padding:36px 24px;}
+    .tl-wrap{flex-direction:column;gap:24px;}
+    .tl-line,.tl-arrow{display:none;}
+    .scroll-hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-label">Claude Code · 產品觀點 · 2026.03.19</div>
+  <h1 class="hero-title">AI <span>指數曲線</span>上的<br>產品管理</h1>
+  <p class="hero-sub">模型能力每16個月躍升41倍，傳統PM路線圖的根本假設正在崩解。Claude Code 產品負責人 Cat Wu 分享在快速進化的 AI 時代，產品管理如何自我重塑。</p>
+  <div class="hero-meta">
+    <div class="meta-item"><span class="meta-label">作者</span><span class="meta-value">Cat Wu</span></div>
+    <div class="meta-item"><span class="meta-label">職稱</span><span class="meta-value">Claude Code 產品負責人</span></div>
+    <div class="meta-item"><span class="meta-label">發表日期</span><span class="meta-value">2026年3月19日</span></div>
+    <div class="meta-item"><span class="meta-label">閱讀時間</span><span class="meta-value">5 分鐘</span></div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div>向下捲動</div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-block">
+    <span class="stat-num">41<span class="stat-unit">×</span></span>
+    <div class="stat-desc">模型任務能力的躍幅<br>僅需 <strong>16 個月</strong>（2024.10 → 2026.03）</div>
+  </div>
+  <div class="stat-block">
+    <span class="stat-num">12<span class="stat-unit">hr</span></span>
+    <div class="stat-desc">Opus 4.6 可獨立完成相當於<br>人類 <strong>約半數情況下</strong> 12小時的軟體任務</div>
+  </div>
+  <div class="stat-block">
+    <span class="stat-num">20<span class="stat-unit">%</span></span>
+    <div class="stat-desc">Opus 4.6 讓系統提示精簡了兩成<br><strong>模型越強，工程補丁越少</strong></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="section reveal">
+    <div class="eyebrow">背景挑戰</div>
+    <h2 class="sec-title">傳統路線圖的根本假設失效了</h2>
+    <p class="body-text">
+      傳統 PM 工作模式建立在一個假設上：<strong style="color:var(--text)">專案開始時的技術邊界，大致等同於結束時的邊界</strong>。你蒐集需求、鎖定路線圖、交付給工程團隊執行。但在模型能力指數成長的環境下，你設計時的限制可能在專案中途消失。你站在不斷上升的地面上蓋房子——整個工作節奏必須重新組織。新 PM 的核心節奏是：<strong style="color:var(--text)">快速實驗、持續出貨、加倍押注有效的方向</strong>。
+    </p>
+  </div>
+
+  <div class="section reveal">
+    <div class="eyebrow">新型工作流程</div>
+    <h2 class="sec-title">三個工具、自然分工</h2>
+    <p class="body-text">Cat Wu 確立了一套自然分工：不同任務交給不同 AI 工具，而非一套工具包辦全部。</p>
+    <div class="wf-grid">
+      <div class="wf-card">
+        <span class="wf-icon">💬</span>
+        <div class="wf-name">Claude.ai</div>
+        <div class="wf-desc">思維夥伴。策略文件的想法碰撞、棘手情境的判斷、快速知識問答——不需要它採取行動，只需對話思考。</div>
+      </div>
+      <div class="wf-card">
+        <span class="wf-icon">⌨️</span>
+        <div class="wf-name">Claude Code</div>
+        <div class="wf-desc">代理編碼工具。當輸出是程式碼時使用——原型、評估腳本、API 呼叫、資料分析應用程式，無需親手寫一行。</div>
+      </div>
+      <div class="wf-card">
+        <span class="wf-icon">🗂️</span>
+        <div class="wf-name">Cowork</div>
+        <div class="wf-desc">知識工作全能手。收件匣清零、待辦追蹤、簡報製作、搜尋 Slack 決策歷史、出差訂票——一切非程式的事務。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <div class="eyebrow">四大思維轉變</div>
+    <h2 class="sec-title">重新定義 PM 工作節奏</h2>
+    <div class="shifts">
+      <div class="shift">
+        <span class="shift-n">01</span>
+        <div class="shift-tag">規劃節奏</div>
+        <div class="shift-title">以短衝刺取代長期路線圖</div>
+        <div class="shift-body">鼓勵工程、PM、設計師都進行「側邊任務」——一個下午的自主實驗、推動邊界的原型。Claude Code 桌面版、AskUserQuestion 工具、待辦清單功能，都是這樣誕生的。</div>
+      </div>
+      <div class="shift">
+        <span class="shift-n">02</span>
+        <div class="shift-tag">溝通方式</div>
+        <div class="shift-title">Demo + Eval 取代規格文件</div>
+        <div class="shift-body">以原型優先取代文件優先。用內部 Demo 取代傳統站會，有真實參與度的 idea 才打磨上線。原型可在一個下午完成，錯誤的賭注成本極低。寫完規格，直接丟給 Claude Code 建原型。</div>
+      </div>
+      <div class="shift">
+        <span class="shift-n">03</span>
+        <div class="shift-tag">迭代時機</div>
+        <div class="shift-title">新模型上線即重新審視既有功能</div>
+        <div class="shift-body">每次模型發佈都是重新檢視產品的隱性提示。保持日常使用，刻意嘗試你認為超出能力範圍的任務。Claude Code + Chrome 整合，就是發現用戶在跨工具手動複製貼上後的自然延伸。</div>
+      </div>
+      <div class="shift">
+        <span class="shift-n">04</span>
+        <div class="shift-tag">實作原則</div>
+        <div class="shift-title">做最簡單有效的事</div>
+        <div class="shift-body">繞過模型限制的聰明方案，會在下個模型出來後變成多餘的技術負債。待辦清單早期的「定期提醒 agent 更新清單」補丁，在下個模型後直接移除。實作越簡單，升級越順暢。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <div class="eyebrow">業界回聲</div>
+    <h2 class="sec-title">其他 PM 的親身體會</h2>
+    <div class="quotes">
+      <div class="quote">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">Claude 大幅拉高了優秀產品團隊的天花板，也大幅縮短從想法到原型的距離。讓用戶看到可觸碰的東西，以前要花幾週，現在幾個小時就能有可 Demo 的版本。優秀產品人永遠都在用真實用戶測試想法，這個本能沒有改變——改變的是，我們能跑多少個高品質的想法循環。</div>
+        <div class="quote-attr">Bihan Jiang · Director of Product, Decagon</div>
+      </div>
+      <div class="quote">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">在 AI 原生世界做 PM，既像創作者也像研究員。每個模型版本都改變了可能性邊界。在建構 Datadog Bits AI SRE agent 的過程中，我們透過離線評估研究模型的強項與弱點，並設計緊密的反饋迴圈。PM 的工作已從「預先定義確定性」轉向「加速發現」。</div>
+        <div class="quote-attr">Kai Xin Tai · Senior PM, Datadog</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section reveal" style="border:none;">
+    <div class="principle">
+      <p>PM 的工作現在是同時追蹤兩件事：<strong>AI 如何改變你工作的方式</strong>，以及<strong>AI 如何改變你產品的可能性</strong>。做到這點，你就不會再被突破嚇到——你是那個預見到它到來的人。</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="timeline-section reveal">
+  <div class="tl-title">模型能力成長時間軸</div>
+  <div class="tl-wrap">
+    <div class="tl-node">
+      <div class="tl-date">2024.10</div>
+      <div class="tl-dot"></div>
+      <div class="tl-model">Sonnet 3.5 (new)</div>
+      <div class="tl-cap">可完成人類<br><strong>21 分鐘</strong>內的任務</div>
+    </div>
+    <div class="tl-line"></div>
+    <div class="tl-arrow"></div>
+    <div class="tl-node">
+      <div class="tl-date">2025.06</div>
+      <div class="tl-dot"></div>
+      <div class="tl-model">Opus 4</div>
+      <div class="tl-cap">Excalidraw 任務<br><strong>偶爾成功</strong>，進入預錄 Demo</div>
+    </div>
+    <div class="tl-line"></div>
+    <div class="tl-arrow"></div>
+    <div class="tl-node">
+      <div class="tl-date">2026.03</div>
+      <div class="tl-dot big"></div>
+      <div class="tl-model">Opus 4.6</div>
+      <div class="tl-cap">可完成人類<br><strong>12 小時</strong>的任務<br>可直播 Demo，無壓力</div>
+    </div>
+  </div>
+  <div class="tl-source">資料來源：METR Task-Completion Time Horizons of Frontier AI Models (2026.03) · metr.org/time-horizons</div>
+</div>
+
+<footer class="page-footer">
+  <div class="f-source">
+    原文來源：<a href="https://claude.com/blog/product-management-on-the-ai-exponential" target="_blank">claude.com/blog</a><br>
+    <span style="color:#444455;">整理製作僅供學習參考</span>
+  </div>
+  <div class="f-auth">
+    <strong>Cat Wu</strong><br>
+    Head of Product, Claude Code · Anthropic
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 70);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
